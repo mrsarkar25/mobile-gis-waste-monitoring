@@ -1,0 +1,674 @@
+
+/* =====================================
+   1. SAMPLE WASTE BIN DATA
+===================================== */
+
+let bins = [
+
+    {
+        id: 1,
+        name: "Shivajinagar Bin",
+        area: "Pune",
+        lat: 18.531,
+        lng: 73.847,
+        fill: 85
+    },
+
+    {
+        id: 2,
+        name: "FC Road Bin",
+        area: "Pune",
+        lat: 18.524,
+        lng: 73.841,
+        fill: 40
+    },
+
+    {
+        id: 3,
+        name: "Deccan Gymkhana Bin",
+        area: "Pune",
+        lat: 18.517,
+        lng: 73.841,
+        fill: 60
+    }
+
+];
+
+
+/* =====================================
+   2. INITIALIZE MAP
+===================================== */
+
+let map = L.map("map").setView(
+    [18.5204, 73.8567],
+    13
+);
+
+// Add OpenStreetMap basemap
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }
+).addTo(map);
+
+// Recalculate map size after the mobile layout loads
+setTimeout(() => {
+    map.invalidateSize();
+}, 300);
+
+
+/* =====================================
+   RESTRICT MAP TO INDIA
+===================================== */
+
+// Approximate geographic boundary of India
+let indiaBounds = L.latLngBounds(
+    [6.5, 68.0],     // Southwest
+    [37.5, 97.5]     // Northeast
+);
+
+// Restrict map movement to India
+map.setMaxBounds(indiaBounds);
+
+// Allow a small amount of movement outside the boundary
+map.options.maxBoundsViscosity = 1.0;
+
+// Minimum zoom level
+map.setMinZoom(5);
+
+// Maximum zoom level
+map.setMaxZoom(19);
+
+// Set initial map view to India
+map.fitBounds(indiaBounds);
+
+
+
+/* =====================================
+   DISPLAY LATITUDE AND LONGITUDE
+===================================== */
+
+// Create coordinate control
+let coordinateControl = L.control({
+    position: "bottomleft"
+});
+
+// Add coordinate display
+coordinateControl.onAdd = function(map) {
+
+    this.container = L.DomUtil.create(
+        "div",
+        "coordinate-display"
+    );
+
+    this.container.innerHTML = "Lat: -- | Long: --";
+
+    return this.container;
+};
+
+// Add control to map
+coordinateControl.addTo(map);
+
+
+// Update coordinates when mouse moves
+map.on("mousemove", function(event) {
+
+    let lat = event.latlng.lat.toFixed(6);
+    let lng = event.latlng.lng.toFixed(6);
+
+    coordinateControl.container.innerHTML =
+        `Lat: ${lat} | Long: ${lng}`;
+
+});
+
+
+// Update coordinates when user taps the map
+map.on("click", function(event) {
+
+    let lat = event.latlng.lat.toFixed(6);
+    let lng = event.latlng.lng.toFixed(6);
+
+    coordinateControl.container.innerHTML =
+        `Lat: ${lat} | Long: ${lng}`;
+
+});
+
+// Layer for waste bin markers
+
+let binLayer = L.layerGroup().addTo(map);
+
+
+/* =====================================
+   3. DISPLAY WASTE BIN MARKERS
+===================================== */
+
+function displayBins() {
+
+    // Remove previous markers
+
+    binLayer.clearLayers();
+
+
+    bins.forEach(function(bin) {
+
+        // Marker color based on fill level
+
+        let color = "green";
+
+        if (bin.fill >= 80) {
+            color = "red";
+        }
+
+        else if (bin.fill >= 50) {
+            color = "orange";
+        }
+
+
+        // Create marker
+
+        let marker = L.circleMarker(
+            [bin.lat, bin.lng],
+            {
+                radius: 10,
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.9
+            }
+        );
+
+
+        // Marker popup
+
+        marker.bindPopup(`
+            <b>${bin.name}</b><br>
+            Area: ${bin.area}<br>
+            Fill Level: ${bin.fill}%
+        `);
+
+
+        // Add marker to map
+
+        marker.addTo(binLayer);
+
+    });
+
+}
+
+
+/* =====================================
+   4. DISPLAY BIN LIST
+===================================== */
+
+function displayBinList() {
+
+    let binList = document.getElementById("binList");
+
+    binList.innerHTML = "";
+
+
+    bins.forEach(function(bin) {
+
+        let status = "Empty";
+        let statusClass = "empty";
+
+        if (bin.fill >= 80) {
+
+            status = "Full - Collect Now";
+            statusClass = "full";
+
+        }
+
+        else if (bin.fill >= 50) {
+
+            status = "Half Full";
+            statusClass = "half-full";
+
+        }
+
+
+        // Create bin card
+
+        let card = document.createElement("div");
+
+        card.className = "bin-card";
+
+
+        card.innerHTML = `
+
+            <h4>${bin.name}</h4>
+
+            <p>${bin.area} (${bin.lat}, ${bin.lng})</p>
+
+            <div class="progress-bar">
+
+                <div class="progress"
+                     style="width:${bin.fill}%; background:${
+                         bin.fill >= 80 ? 'red' :
+                         bin.fill >= 50 ? 'orange' :
+                         'green'
+                     }">
+                </div>
+
+            </div>
+
+            <div class="fill-text ${statusClass}">
+                ${bin.fill}% - ${status}
+            </div>
+
+        `;
+
+
+        // Zoom to bin when clicked
+
+        card.addEventListener("click", function() {
+
+            map.setView(
+                [bin.lat, bin.lng],
+                17
+            );
+
+        });
+
+
+        binList.appendChild(card);
+
+    });
+
+}
+
+
+/* =====================================
+   5. MY GPS BUTTON
+===================================== */
+
+function getMyLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert("GPS is not supported by your browser.");
+
+        return;
+
+    }
+
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            let lat = position.coords.latitude;
+            let lng = position.coords.longitude;
+
+
+            // Move map to current location
+
+            map.setView(
+                [lat, lng],
+                17
+            );
+
+
+            // Show GPS marker
+
+            L.marker([lat, lng])
+                .addTo(map)
+                .bindPopup("Your Current Location")
+                .openPopup();
+
+        },
+
+        function(error) {
+
+            alert("Unable to get your location. Please allow GPS access.");
+
+        }
+
+    );
+
+}
+
+
+
+/* =====================================
+   OPEN ADD BIN FORM AND GET GPS
+===================================== */
+
+function openAddBin() {
+
+    // Open the Add Bin form
+    document.getElementById("addBinModal").style.display = "flex";
+
+    // Clear previous coordinates
+    document.getElementById("latitude").value = "";
+    document.getElementById("longitude").value = "";
+
+    // Check GPS support
+    if (!navigator.geolocation) {
+
+        alert("GPS is not supported by your browser.");
+
+        return;
+
+    }
+
+    // Get current GPS location
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            // Get latitude and longitude
+            let lat = position.coords.latitude;
+            let lng = position.coords.longitude;
+
+            // Automatically fill the fields
+            document.getElementById("latitude").value =
+                lat.toFixed(6);
+
+            document.getElementById("longitude").value =
+                lng.toFixed(6);
+
+        },
+
+        function(error) {
+
+            alert(
+                "Unable to get your GPS location. Please allow location access."
+            );
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+
+    );
+
+}
+
+
+
+/* =====================================
+   7. CLOSE ADD BIN FORM
+===================================== */
+
+function closeAddBin() {
+
+    document.getElementById("addBinModal").style.display = "none";
+
+}
+
+
+/* =====================================
+   8. USE GPS FOR NEW BIN
+===================================== */
+
+function getBinGPS() {
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            document.getElementById("latitude").value =
+                position.coords.latitude;
+
+            document.getElementById("longitude").value =
+                position.coords.longitude;
+
+        },
+
+        function() {
+
+            alert("Please allow location access.");
+
+        }
+
+    );
+
+}
+
+
+/* =====================================
+   9. SELECT LOCATION BY CLICKING MAP
+===================================== */
+
+map.on("click", function(event) {
+
+    document.getElementById("latitude").value =
+        event.latlng.lat.toFixed(6);
+
+    document.getElementById("longitude").value =
+        event.latlng.lng.toFixed(6);
+
+});
+
+/* =====================================
+   10. SAVE NEW WASTE BIN TO SUPABASE
+===================================== */
+
+async function saveBin() {
+
+    const name = document.getElementById("binName").value.trim();
+    const area = document.getElementById("binArea").value.trim();
+
+    const lat = parseFloat(document.getElementById("latitude").value);
+    const lng = parseFloat(document.getElementById("longitude").value);
+
+    const fillInput = document.getElementById("fillLevel").value.trim();
+
+    // Check required fields
+    if (
+        name === "" ||
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng)
+    ) {
+        alert("Please enter bin name and coordinates.");
+        return;
+    }
+
+    // Check coordinate ranges
+    if (
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ) {
+        alert("Please enter valid latitude and longitude.");
+        return;
+    }
+
+    // Check that Fill Level is not empty
+    if (fillInput === "") {
+        alert("Please enter the bin fill level.");
+        document.getElementById("fillLevel").focus();
+        return;
+    }
+
+    const fill = Number(fillInput);
+
+    // Check fill level range
+    if (!Number.isFinite(fill) || fill < 0 || fill > 100) {
+        alert("Fill level must be between 0 and 100.");
+        document.getElementById("fillLevel").focus();
+        return;
+    }
+
+    // Check that Supabase client is initialized
+    if (!window.supabaseClient) {
+        alert("Supabase client is not initialized. Check index.html.");
+        console.error("window.supabaseClient is undefined.");
+        return;
+    }
+
+    // Save the bin to Supabase
+    try {
+
+        const { data, error } = await window.supabaseClient
+            .from("bins")
+            .insert([{
+                bin_name: name,
+                area: area,
+                latitude: lat,
+                longitude: lng,
+                fill_level: fill
+            }])
+            .select()
+            .single();
+
+        // Handle Supabase error
+        if (error) {
+            console.error("Supabase save error:", error);
+            alert("Could not save the bin to Supabase: " + error.message);
+            return;
+        }
+
+        console.log("Bin saved to Supabase:", data);
+
+        // Convert Supabase row to the format used by your app
+        const newBin = {
+            id: data.id,
+            name: data.bin_name,
+            area: data.area,
+            lat: data.latitude,
+            lng: data.longitude,
+            fill: data.fill_level
+        };
+
+        // Add bin to the local array
+        bins.push(newBin);
+
+        // Refresh map and list
+        displayBins();
+        displayBinList();
+
+        // Zoom to the new bin
+        map.setView([lat, lng], 17);
+
+        // Close the form
+        closeAddBin();
+
+        // Clear form fields
+        document.getElementById("binName").value = "";
+        document.getElementById("latitude").value = "";
+        document.getElementById("longitude").value = "";
+        document.getElementById("fillLevel").value = "";
+        document.getElementById("binPhoto").value = "";
+
+        alert("Waste Bin Added Successfully!");
+
+    } catch (err) {
+        console.error("Save Bin failed:", err);
+        alert("Save failed. Open F12 → Console to see the error.");
+    }
+}
+
+/* =====================================
+   11. SEARCH WASTE BINS
+===================================== */
+
+document.getElementById("searchBin")
+    .addEventListener("input", function() {
+
+        let searchText = this.value.toLowerCase();
+
+
+        let filteredBins = bins.filter(function(bin) {
+
+            return bin.name.toLowerCase().includes(searchText);
+
+        });
+
+
+        // Update list with search results
+
+        let binList = document.getElementById("binList");
+
+        binList.innerHTML = "";
+
+
+        filteredBins.forEach(function(bin) {
+
+            let card = document.createElement("div");
+
+            card.className = "bin-card";
+
+
+            card.innerHTML = `
+
+                <h4>${bin.name}</h4>
+
+                <p>${bin.area} (${bin.lat}, ${bin.lng})</p>
+
+                <div class="fill-text">
+                    ${bin.fill}% - Fill Level
+                </div>
+
+            `;
+
+
+            card.addEventListener("click", function() {
+
+                map.setView(
+                    [bin.lat, bin.lng],
+                    17
+                );
+
+            });
+
+
+            binList.appendChild(card);
+
+        });
+
+    });
+
+
+/* =====================================
+   12. LOAD INITIAL DATA
+===================================== */
+
+displayBins();
+
+displayBinList();
+
+
+
+
+/* =====================================
+   QR CODE FOR MOBILE ACCESS
+===================================== */
+
+function openQR() {
+    document.getElementById("qrModal").style.display = "flex";
+
+    // Fill the link field with the current website URL
+    document.getElementById("qrLinkInput").value = window.location.href;
+
+    // Generate QR code
+    updateQR();
+}
+
+function updateQR() {
+    const appURL = document.getElementById("qrLinkInput").value.trim();
+    const qrContainer = document.getElementById("qrCode");
+
+    if (!appURL) {
+        alert("Please enter the website link.");
+        return;
+    }
+
+    qrContainer.innerHTML = "";
+
+    new QRCode(qrContainer, {
+        text: appURL,
+        width: 200,
+        height: 200,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+}
+
+function closeQR() {
+    document.getElementById("qrModal").style.display = "none";
+}

@@ -1,0 +1,711 @@
+
+/* =====================================
+   1. BASIC PAGE SETTINGS
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1e293b;
+
+    /* New layout settings */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+
+/* =====================================
+   2. HEADER
+===================================== */
+
+.header {
+    background: #15532f;
+    color: white;
+
+    padding: 6px 20px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.header h2 {
+    font-size: 19px;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.header p {
+    font-size: 13px;
+    color: #BBF7D0 !important;
+    margin: 2px 0 0;
+    line-height: 1.2;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+button {
+    padding: 8px 16px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #2563eb;
+    color: white;
+
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.add-button {
+    background: #16a34a;
+}
+
+
+/* =====================================
+   3. MAIN CONTAINER
+===================================== */
+
+.main-container {
+    display: flex;
+    height: calc(100vh - 112px);
+}
+
+
+/* =====================================
+   4. LEFT SIDEBAR
+===================================== */
+
+.sidebar {
+    width: 320px;
+    min-width: 280px;
+
+    background: white;
+
+    padding: 15px;
+
+    overflow-y: auto;
+
+    border-right: 1px solid #dbe2ea;
+}
+
+.sidebar h3 {
+    margin-bottom: 15px;
+}
+
+#searchBin {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+
+    font-size: 15px;
+
+    margin-bottom: 15px;
+}
+
+
+/* =====================================
+   5. BIN LIST
+===================================== */
+
+.bin-card {
+    background: white;
+
+    border: 1px solid #dbe2ea;
+    border-radius: 9px;
+
+    padding: 12px;
+
+    margin-bottom: 12px;
+}
+
+.bin-card h4 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.bin-card p {
+    font-size: 13px;
+    color: #64748b;
+
+    margin-bottom: 8px;
+}
+
+
+/* Fill Level Progress Bar */
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+
+    background: #e2e8f0;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    margin-bottom: 7px;
+}
+
+.progress {
+    height: 100%;
+    background: #16a34a;
+}
+
+
+/* Fill Level Text */
+
+.fill-text {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.empty {
+    color: #16a34a;
+}
+
+.half-full {
+    color: #f59e0b;
+}
+
+.full {
+    color: #ef4444;
+}
+
+
+/* =====================================
+   6. MAP
+===================================== */
+
+.map-container {
+    flex: 1;
+    min-width: 0;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* =====================================
+   7. ADD BIN MODAL
+===================================== */
+
+.modal {
+    display: none;
+
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0, 0, 0, 0.55);
+
+    z-index: 1000;
+
+    justify-content: center;
+    align-items: center;
+
+    padding: 15px;
+}
+
+.modal-content {
+    background: white;
+
+    width: 100%;
+    max-width: 550px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 22px;
+
+    border-radius: 12px;
+}
+
+.modal-content h2 {
+    background: #15532f;
+    color: white;
+
+    padding: 15px;
+
+    margin: -22px -22px 20px;
+
+    border-radius: 12px 12px 0 0;
+
+    font-size: 20px;
+}
+
+
+/* Form Labels */
+
+label {
+    display: block;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    margin: 12px 0 6px;
+}
+
+
+/* Form Inputs */
+
+input {
+    width: 100%;
+
+    padding: 11px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+
+    font-size: 15px;
+}
+
+
+/* Latitude and Longitude */
+
+.coordinate-container {
+    display: flex;
+    gap: 10px;
+}
+
+.coordinate-container div {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* GPS Button */
+
+.modal-content > button {
+    margin-top: 15px;
+
+    background: #2563eb;
+}
+
+
+/* Form Buttons */
+
+.form-buttons {
+    display: flex;
+
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 22px;
+}
+
+.form-buttons button:first-child {
+    background: #64748b;
+}
+
+
+
+/* =====================================
+   8. MOBILE RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    /* Header */
+
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .header-buttons {
+        width: 100%;
+    }
+
+    .header-buttons button {
+        flex: 1;
+    }
+
+
+    /* Footer */
+
+    .footer {
+        padding: 4px 8px;
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+
+    /* Main Layout */
+
+    .main-container {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+
+    /* Map */
+
+    .map-container {
+        order: 1;
+        height: 60%;
+        min-height: 250px;
+    }
+
+
+    /* Sidebar */
+
+    .sidebar {
+        order: 2;
+        width: 100%;
+        min-width: 0;
+        height: 40%;
+        border-right: none;
+        border-top: 1px solid #dbe2ea;
+        padding: 10px;
+    }
+
+    .sidebar h3 {
+        margin-bottom: 8px;
+    }
+
+    #searchBin {
+        margin-bottom: 8px;
+    }
+
+
+    /* Modal */
+
+    .modal-content {
+        padding: 16px;
+    }
+
+    .modal-content h2 {
+        margin: -16px -16px 15px;
+        padding: 14px;
+    }
+
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    background: #15532f;
+    color: white;
+
+    text-align: center;
+
+    padding: 5px 10px;
+
+    font-size: 11px;
+    line-height: 1.3;
+
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.footer p {
+    margin: 0;
+}
+
+
+/* Map Coordinate Display into PC */
+
+.coordinate-display {
+    background-color: white !important;
+    color: black !important;
+    font-weight: bold !important;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+}
+
+
+/* Map Coordinate Display into Mobile */
+
+.coordinate-display {
+    background-color: white !important;
+    color: black !important;
+    font-weight: bold !important;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+}
+
+
+/* Mobile QR Modal */
+.qr-content {
+    width: 90%;
+    max-width: 575px;
+    padding: 0 20px 20px;
+    text-align: center;
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.qr-header {
+    background: #155b32;
+    color: white;
+    margin: 0 -20px 18px;
+    padding: 12px;
+}
+
+.qr-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.qr-content p {
+    margin: 14px 0;
+}
+
+#qrCode {
+    display: flex;
+    justify-content: center;
+    margin: 16px auto 26px;
+    min-height: 200px;
+}
+
+#qrCode canvas,
+#qrCode img {
+    max-width: 100%;
+    height: auto;
+}
+
+#qrLinkInput {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 10px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.update-qr-btn {
+    background: #000000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-qr-btn {
+    display: block;
+    margin: 10px auto 0;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+
+/* Button Color Customization */
+
+.header-buttons .mobile-qr-btn {
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+}
+
+
+.header-buttons .add-bin-btn {
+    background-color: #16a34a !important;
+    color: #ffffff !important;
+    border: none;
+}
+
+
+/* Bin Fill Index */
+.bin-index {
+    margin: 20px 0;
+    padding: 15px;
+    border: 1px solid #d5deea;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.bin-index h3 {
+    margin: 0 0 12px;
+    color: #172b4d;
+}
+
+.index-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    color: #334155;
+    font-size: 14px;
+}
+
+.index-color {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.index-color.green {
+    background-color: #008000;
+}
+
+.index-color.orange {
+    background-color: #ffa500;
+}
+
+.index-color.red {
+    background-color: #ff0000;
+}
+
+/* Sidebar layout */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Bin cards scroll above the legend */
+#binList {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Legend stays near the footer */
+.bin-index {
+    flex-shrink: 0;
+    margin: 2px 0 0;
+}
+
+
+
+/* ===== FINAL MOBILE LAYOUT (keep at the very end) ===== */
+
+/* Popups stay above the map and sidebar */
+.modal { z-index: 2000; }
+
+@media (max-width: 768px) {
+
+    body {
+        height: 100vh;      /* fallback for older browsers */
+        height: 100dvh;     /* visible phone screen */
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Compact header */
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+        flex-shrink: 0;
+        gap: 6px;
+        padding: 8px 10px;
+    }
+    .header h2 { font-size: 16px; }
+    .header p  { font-size: 11px; }
+
+    .header-buttons { width: 100%; gap: 6px; }
+    .header-buttons button {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 12px;
+    }
+
+    /* Map on top, bin list below */
+    .main-container {
+        flex: 1;
+        flex-direction: column;
+        height: auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .map-container {
+        order: 1;
+        flex: 3 1 0;        /* about 60% */
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        position: relative;
+    }
+
+    #map {
+        position: absolute;
+        inset: 0;
+    }
+
+    .sidebar {
+        order: 2;
+        flex: 2 1 0;        /* about 40% */
+        position: static;
+        transform: none;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 10px;
+        border-right: none;
+        border-top: 2px solid #15532f;
+    }
+
+    #binList {
+        flex: none;
+        overflow: visible;
+    }
+
+    /* Smaller legend */
+    .bin-index { padding: 10px; margin-top: 8px; }
+    .index-item { margin: 5px 0; font-size: 12px; }
+
+    /* Compact footer */
+    .footer {
+        flex-shrink: 0;
+        padding: 3px 8px;
+        font-size: 9px;
+    }
+
+    /* 16px prevents auto-zoom on iPhone when typing */
+    input, #searchBin, #qrLinkInput { font-size: 16px; }
+    #searchBin { padding: 8px; margin-bottom: 8px; }
+
+    .modal-content { max-height: 90dvh; }
+}
