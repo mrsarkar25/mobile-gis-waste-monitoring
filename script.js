@@ -39,10 +39,7 @@ let bins = [
    2. INITIALIZE MAP
 ===================================== */
 
-let map = L.map("map").setView(
-    [18.5204, 73.8567],
-    13
-);
+const map = L.map('map').setView([18.5204, 73.8567], 13);
 
 // Add OpenStreetMap basemap
 L.tileLayer(
@@ -444,12 +441,12 @@ map.on("click", function(event) {
 
 });
 
+
 /* =====================================
-   10. SAVE NEW WASTE BIN TO SUPABASE
+   SAVE NEW WASTE BIN + PHOTO TO SUPABASE
 ===================================== */
 
 async function saveBin() {
-
     const name = document.getElementById("binName").value.trim();
     const area = document.getElementById("binArea").value.trim();
 
@@ -457,27 +454,21 @@ async function saveBin() {
     const lng = parseFloat(document.getElementById("longitude").value);
 
     const fillInput = document.getElementById("fillLevel").value.trim();
+    const photoFile = document.getElementById("binPhoto").files[0];
 
     // Check required fields
-    if (
-        name === "" ||
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng)
-    ) {
+    if (name === "" || !Number.isFinite(lat) || !Number.isFinite(lng)) {
         alert("Please enter bin name and coordinates.");
         return;
     }
 
     // Check coordinate ranges
-    if (
-        lat < -90 || lat > 90 ||
-        lng < -180 || lng > 180
-    ) {
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
         alert("Please enter valid latitude and longitude.");
         return;
     }
 
-    // Check that Fill Level is not empty
+    // Check fill level
     if (fillInput === "") {
         alert("Please enter the bin fill level.");
         document.getElementById("fillLevel").focus();
@@ -486,23 +477,53 @@ async function saveBin() {
 
     const fill = Number(fillInput);
 
-    // Check fill level range
     if (!Number.isFinite(fill) || fill < 0 || fill > 100) {
         alert("Fill level must be between 0 and 100.");
         document.getElementById("fillLevel").focus();
         return;
     }
 
-    // Check that Supabase client is initialized
     if (!window.supabaseClient) {
         alert("Supabase client is not initialized. Check index.html.");
         console.error("window.supabaseClient is undefined.");
         return;
     }
 
-    // Save the bin to Supabase
     try {
+        let photoUrl = null;
 
+        // Upload photo only if the user selected one
+        if (photoFile) {
+            const fileExtension =
+                photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+
+            const filePath =
+                `bin-${Date.now()}-${crypto.randomUUID()}.${fileExtension}`;
+
+            const { error: uploadError } = await window.supabaseClient
+                .storage
+                .from("bin-photos")
+                .upload(filePath, photoFile, {
+                    contentType: photoFile.type,
+                    upsert: false
+                });
+
+            if (uploadError) {
+                console.error("Photo upload error:", uploadError);
+                alert("Photo upload failed: " + uploadError.message);
+                return;
+            }
+
+            // Get the public URL of the uploaded photo
+            const { data: urlData } = window.supabaseClient
+                .storage
+                .from("bin-photos")
+                .getPublicUrl(filePath);
+
+            photoUrl = urlData.publicUrl;
+        }
+
+        // Save bin details and photo URL to the database
         const { data, error } = await window.supabaseClient
             .from("bins")
             .insert([{
@@ -510,45 +531,40 @@ async function saveBin() {
                 area: area,
                 latitude: lat,
                 longitude: lng,
-                fill_level: fill
+                fill_level: fill,
+                photo_url: photoUrl
             }])
             .select()
             .single();
 
-        // Handle Supabase error
         if (error) {
             console.error("Supabase save error:", error);
-            alert("Could not save the bin to Supabase: " + error.message);
+            alert("Could not save the bin: " + error.message);
             return;
         }
 
         console.log("Bin saved to Supabase:", data);
 
-        // Convert Supabase row to the format used by your app
         const newBin = {
             id: data.id,
             name: data.bin_name,
             area: data.area,
             lat: data.latitude,
             lng: data.longitude,
-            fill: data.fill_level
+            fill: data.fill_level,
+            photo_url: data.photo_url
         };
 
-        // Add bin to the local array
         bins.push(newBin);
 
-        // Refresh map and list
         displayBins();
         displayBinList();
 
-        // Zoom to the new bin
         map.setView([lat, lng], 17);
-
-        // Close the form
         closeAddBin();
 
-        // Clear form fields
         document.getElementById("binName").value = "";
+        document.getElementById("binArea").value = "";
         document.getElementById("latitude").value = "";
         document.getElementById("longitude").value = "";
         document.getElementById("fillLevel").value = "";
@@ -671,4 +687,29 @@ function updateQR() {
 
 function closeQR() {
     document.getElementById("qrModal").style.display = "none";
+}
+
+
+
+// Automatically detect user's location when the app opens
+window.addEventListener("load", function () {
+
+    getMyLocation();
+
+    setTimeout(function () {
+        map.invalidateSize();
+    }, 500);
+
+});
+
+
+
+// Open About window
+function openAbout() {
+    document.getElementById("aboutModal").style.display = "flex";
+}
+
+// Close About window
+function closeAbout() {
+    document.getElementById("aboutModal").style.display = "none";
 }
