@@ -1,38 +1,10 @@
 
 /* =====================================
-   1. SAMPLE WASTE BIN DATA
+   1. WASTE BIN DATA
 ===================================== */
 
-let bins = [
-
-    {
-        id: 1,
-        name: "Shivajinagar Bin",
-        area: "Pune",
-        lat: 18.531,
-        lng: 73.847,
-        fill: 85
-    },
-
-    {
-        id: 2,
-        name: "FC Road Bin",
-        area: "Pune",
-        lat: 18.524,
-        lng: 73.841,
-        fill: 40
-    },
-
-    {
-        id: 3,
-        name: "Deccan Gymkhana Bin",
-        area: "Pune",
-        lat: 18.517,
-        lng: 73.841,
-        fill: 60
-    }
-
-];
+// Empty array – no predefined sample bins
+let bins = [];
 
 
 /* =====================================
