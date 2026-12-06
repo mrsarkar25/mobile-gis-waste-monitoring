@@ -129,6 +129,7 @@
 
 
 
+
 <!-- ================= ADD BIN FORM ================= -->
 
 <div id="addBinModal" class="modal">
@@ -164,7 +165,8 @@
                     type="number"
                     id="latitude"
                     step="any"
-                    placeholder="Enter latitude"
+                    placeholder="GPS location"
+                    readonly
                     required
                 >
             </div>
@@ -175,7 +177,8 @@
                     type="number"
                     id="longitude"
                     step="any"
-                    placeholder="Enter longitude"
+                    placeholder="GPS location"
+                    readonly
                     required
                 >
             </div>
@@ -228,7 +231,6 @@
 </div>
 
 
-
 <!-- ================= JAVASCRIPT ================= -->
 
 <!-- Leaflet JavaScript -->
@@ -241,6 +243,7 @@
 <!-- ================= QR CODE MODAL ================= -->
 
 <div id="qrModal" class="modal">
+
     <div class="modal-content qr-content">
 
         <div class="qr-header">
@@ -267,15 +270,22 @@
             placeholder="Enter your mobile-accessible app link"
         >
 
-        <button class="update-qr-btn" onclick="updateQR()">
+        <button
+            class="update-qr-btn"
+            onclick="updateQR()"
+        >
             Update QR
         </button>
 
-        <button class="close-qr-btn" onclick="closeQR()">
+        <button
+            class="close-qr-btn"
+            onclick="closeQR()"
+        >
             Close
         </button>
 
     </div>
+
 </div>
 
 
