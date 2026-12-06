@@ -369,7 +369,6 @@ function getMyLocation() {
 
     }
 
-
     navigator.geolocation.getCurrentPosition(
 
         function(position) {
@@ -377,14 +376,12 @@ function getMyLocation() {
             let lat = position.coords.latitude;
             let lng = position.coords.longitude;
 
-
             // Move map to current location
 
             map.setView(
                 [lat, lng],
                 17
             );
-
 
             // Show GPS marker
 
@@ -414,13 +411,16 @@ function getMyLocation() {
 function openAddBin() {
 
     // Open the Add Bin form
+
     document.getElementById("addBinModal").style.display = "flex";
 
     // Clear previous coordinates
+
     document.getElementById("latitude").value = "";
     document.getElementById("longitude").value = "";
 
     // Check GPS support
+
     if (!navigator.geolocation) {
 
         alert("GPS is not supported by your browser.");
@@ -430,15 +430,18 @@ function openAddBin() {
     }
 
     // Get current GPS location
+
     navigator.geolocation.getCurrentPosition(
 
         function(position) {
 
             // Get latitude and longitude
+
             let lat = position.coords.latitude;
             let lng = position.coords.longitude;
 
             // Automatically fill the fields
+
             document.getElementById("latitude").value =
                 lat.toFixed(6);
 
@@ -478,33 +481,55 @@ function closeAddBin() {
 }
 
 
+
 /* =====================================
    8. USE GPS FOR NEW BIN
 ===================================== */
 
 function getBinGPS() {
 
+    // Check GPS support
+
+    if (!navigator.geolocation) {
+
+        alert("GPS is not supported by your browser.");
+
+        return;
+
+    }
+
+    // Get current GPS location
+
     navigator.geolocation.getCurrentPosition(
 
         function(position) {
 
+            // Automatically update coordinates
+
             document.getElementById("latitude").value =
-                position.coords.latitude;
+                position.coords.latitude.toFixed(6);
 
             document.getElementById("longitude").value =
-                position.coords.longitude;
+                position.coords.longitude.toFixed(6);
 
         },
 
-        function() {
+        function(error) {
 
             alert("Please allow location access.");
 
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
         }
 
     );
 
 }
+
 
 
 /* =====================================
@@ -513,8 +538,12 @@ function getBinGPS() {
 
 map.on("click", function(event) {
 
+    // Automatically update latitude
+
     document.getElementById("latitude").value =
         event.latlng.lat.toFixed(6);
+
+    // Automatically update longitude
 
     document.getElementById("longitude").value =
         event.latlng.lng.toFixed(6);
