@@ -1,10 +1,40 @@
-
 /* =====================================
-   1. WASTE BIN DATA
+   LOAD WASTE BINS FROM SUPABASE
 ===================================== */
 
-// Empty array – no predefined sample bins
-let bins = [];
+async function loadBinsFromSupabase() {
+
+    const { data, error } = await window.supabaseClient
+        .from("bins")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Error loading bins:", error);
+        alert("Unable to load waste bins: " + error.message);
+        return;
+    }
+
+    // Convert Supabase records into the format used by the app
+    bins = data.map(function(bin) {
+
+        return {
+            id: bin.id,
+            name: bin.bin_name,
+            area: bin.area || "",
+            lat: Number(bin.latitude),
+            lng: Number(bin.longitude),
+            fill: Number(bin.fill_level)
+        };
+
+    });
+
+    // Refresh map markers and sidebar
+    displayBins();
+    displayBinList();
+
+    console.log("Waste bins loaded successfully:", bins);
+}
 
 
 /* =====================================
@@ -27,6 +57,8 @@ setTimeout(() => {
 }, 300);
 
 
+
+
 /* =====================================
    RESTRICT MAP TO INDIA
 ===================================== */
@@ -40,7 +72,7 @@ let indiaBounds = L.latLngBounds(
 // Restrict map movement to India
 map.setMaxBounds(indiaBounds);
 
-// Allow a small amount of movement outside the boundary
+// Prevent excessive movement outside India
 map.options.maxBoundsViscosity = 1.0;
 
 // Minimum zoom level
@@ -49,9 +81,34 @@ map.setMinZoom(5);
 // Maximum zoom level
 map.setMaxZoom(19);
 
-// Set initial map view to India
-map.fitBounds(indiaBounds);
 
+// =====================================
+// INITIAL MAP VIEW - INDIA (ALL DEVICES)
+// =====================================
+
+// Centre coordinates of India
+let indiaCenter = [22.5, 82.0];
+
+// Display India centrally on mobile and desktop
+map.setView(indiaCenter, 5);
+
+
+
+// =====================================
+// RESPONSIVE INITIAL MAP VIEW
+// =====================================
+
+if (window.innerWidth <= 768) {
+
+    // Mobile: Open around Pune
+    map.setView([18.5204, 73.8567], 12);
+
+} else {
+
+    // Desktop: Show full India
+    map.fitBounds(indiaBounds);
+
+}
 
 
 /* =====================================
@@ -80,32 +137,83 @@ coordinateControl.onAdd = function(map) {
 coordinateControl.addTo(map);
 
 
-// Update coordinates when mouse moves
+// =====================================
+// UPDATE COORDINATES FUNCTION
+// =====================================
+
+function updateCoordinates(lat, lng) {
+
+    coordinateControl.container.innerHTML =
+        `Lat: ${lat.toFixed(6)} | Long: ${lng.toFixed(6)}`;
+
+}
+
+
+// Show coordinates immediately
+let initialCenter = map.getCenter();
+
+updateCoordinates(
+    initialCenter.lat,
+    initialCenter.lng
+);
+
+
+// Update coordinates when mouse moves (Desktop)
 map.on("mousemove", function(event) {
 
-    let lat = event.latlng.lat.toFixed(6);
-    let lng = event.latlng.lng.toFixed(6);
-
-    coordinateControl.container.innerHTML =
-        `Lat: ${lat} | Long: ${lng}`;
+    updateCoordinates(
+        event.latlng.lat,
+        event.latlng.lng
+    );
 
 });
 
 
-// Update coordinates when user taps the map
+// Update coordinates when user taps the map (Mobile)
 map.on("click", function(event) {
 
-    let lat = event.latlng.lat.toFixed(6);
-    let lng = event.latlng.lng.toFixed(6);
-
-    coordinateControl.container.innerHTML =
-        `Lat: ${lat} | Long: ${lng}`;
+    updateCoordinates(
+        event.latlng.lat,
+        event.latlng.lng
+    );
 
 });
 
-// Layer for waste bin markers
+
+// Update coordinates after map movement or zoom
+map.on("moveend zoomend", function() {
+
+    let center = map.getCenter();
+
+    updateCoordinates(
+        center.lat,
+        center.lng
+    );
+
+});
+
+
+// =====================================
+// LAYER FOR WASTE BIN MARKERS
+// =====================================
 
 let binLayer = L.layerGroup().addTo(map);
+
+
+// =====================================
+// REFRESH MAP SIZE ON MOBILE
+// =====================================
+
+window.addEventListener("load", function() {
+
+    setTimeout(function() {
+
+        map.invalidateSize();
+
+    }, 500);
+
+});
+
 
 
 /* =====================================
@@ -637,9 +745,7 @@ document.getElementById("searchBin")
    12. LOAD INITIAL DATA
 ===================================== */
 
-displayBins();
-
-displayBinList();
+loadBinsFromSupabase();
 
 
 
